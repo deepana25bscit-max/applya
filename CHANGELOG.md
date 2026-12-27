@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8c6254f] - 2026-12-27 18:01:56 IST
+
+- **Progression**: `deb1e93` --> `f691e63` --> `8c6254f`
+- **Old Commit Hash**: `deb1e93` (changelog commit: `f691e63`)
+- **New Commit Hash**: `8c6254f`
+- **Timestamp (IST)**: `2026-12-27 18:01:56 IST`
+- **Commit Message**: `feat(ui): add responsive APPLYA registration screen`
+
+### Progression Summary
+Added responsive RegisterScreen reusing APPLYA's blue-and-white theme, ApplyaLogo, AuthTextField, and PrimaryActionButton.
+Included full name, email, mobile number, password, confirm password with visibility toggles, terms checkbox with dialog, and Login navigation.
+Wired LoginScreen's Create account link to RegisterScreen and expanded widget tests to 7 passing (flutter analyze: 0 issues).
+
+---
+
 ## [deb1e93] - 2026-12-27 17:52:04 IST
 
 - **Progression**: `a94cbc8` --> `9033411` --> `deb1e93`
