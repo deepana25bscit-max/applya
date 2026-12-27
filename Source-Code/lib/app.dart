@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'screens/login_screen.dart';
+import 'theme/app_theme.dart';
+
 /// Root widget for APPLYA.
-/// Full theming and navigation will be implemented in Milestone M1.
 class ApplyaApp extends StatelessWidget {
   const ApplyaApp({super.key});
 
@@ -10,15 +12,8 @@ class ApplyaApp extends StatelessWidget {
     return MaterialApp(
       title: 'APPLYA',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E40AF)),
-        useMaterial3: true,
-      ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('APPLYA — Government Services Application Organizer'),
-        ),
-      ),
+      theme: AppTheme.light(),
+      home: const LoginScreen(),
     );
   }
 }
