@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bc0bbf4] - 2026-12-27 20:12:26 IST
+
+- **Progression**: `7d713eb` --> `cddf4ea` --> `bc0bbf4`
+- **Old Commit Hash**: `7d713eb` (changelog commit: `cddf4ea`)
+- **New Commit Hash**: `bc0bbf4`
+- **Timestamp (IST)**: `2026-12-27 20:12:26 IST`
+- **Commit Message**: `feat(app): add local storage and polish UI, buttons, and navigation`
+
+### Progression Summary
+Added shared_preferences local persistence via StorageService and ApplicationRecord for profile, checklists, applications, and notification read status.
+Polished AppTheme (buttons, snackbars, dialogs, error readability), EmptyStateView recovery actions, loading states, and consistent AppBar back navigation.
+Connected ServicesScreen to EligibilityCheckerScreen and DocumentChecklistScreen, ProfileScreen to SettingsScreen, and verified flutter analyze (0 issues) and 36/36 tests.
+
+---
+
 ## [7d713eb] - 2026-12-27 19:10:41 IST
 
 - **Progression**: `3243fbb` --> `7cda514` --> `7d713eb`
