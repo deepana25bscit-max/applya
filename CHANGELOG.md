@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [deb1e93] - 2026-12-27 17:52:04 IST
+
+- **Progression**: `a94cbc8` --> `9033411` --> `deb1e93`
+- **Old Commit Hash**: `a94cbc8` (changelog commit: `9033411`)
+- **New Commit Hash**: `deb1e93`
+- **Timestamp (IST)**: `2026-12-27 17:52:04 IST`
+- **Commit Message**: `feat(ui): add responsive APPLYA login screen`
+
+### Progression Summary
+Added responsive blue-and-white Material 3 theme and reusable ApplyaLogo, AuthTextField, and PrimaryActionButton widgets.
+Built LoginScreen with email/password validation, password visibility toggle, remember me, forgot password dialog, and create account link.
+Wired ApplyaApp to LoginScreen and added 4 passing widget tests (flutter analyze: 0 issues).
+
+---
+
 ## [a94cbc8] - 2026-12-27 17:43:42 IST
 
 - **Progression**: `953fe45` --> `64da711` --> `a94cbc8`
