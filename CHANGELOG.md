@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c59b860] - 2026-12-27 18:54:36 IST
+
+- **Progression**: `6931c37` --> `3512b39` --> `c59b860`
+- **Old Commit Hash**: `6931c37` (changelog commit: `3512b39`)
+- **New Commit Hash**: `c59b860`
+- **Timestamp (IST)**: `2026-12-27 18:54:36 IST`
+- **Commit Message**: `feat(notifications): add Notifications screen and connect bell icon`
+
+### Progression Summary
+Built NotificationsScreen with sample alerts for Missing documents, Application status updated, Application approved, and Application submitted.
+Added Mark as read and Mark all read actions with live unread state sync to AppShell's notification bell icon.
+Added notifications_screen_test.dart and updated app_smoke_test.dart; verified flutter analyze (0 issues) and flutter test (24/24 passed).
+
+---
+
 ## [6931c37] - 2026-12-27 18:40:29 IST
 
 - **Progression**: `83ec72d` --> `c31ce13` --> `6931c37`
