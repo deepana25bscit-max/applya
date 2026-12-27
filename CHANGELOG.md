@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6931c37] - 2026-12-27 18:40:29 IST
+
+- **Progression**: `83ec72d` --> `c31ce13` --> `6931c37`
+- **Old Commit Hash**: `83ec72d` (changelog commit: `c31ce13`)
+- **New Commit Hash**: `6931c37`
+- **Timestamp (IST)**: `2026-12-27 18:40:29 IST`
+- **Commit Message**: `feat(applications): add Application Details screen with timeline`
+
+### Progression Summary
+Built ApplicationDetailScreen showing service name, application number, submission date, status badge, submitted documents, progress timeline, and Back buttons.
+Connected ApplicationsScreen's View Details button to navigate directly to ApplicationDetailScreen with sample data.
+Updated applications_screen_test.dart and verified flutter analyze (0 issues) and flutter test (21/21 passed).
+
+---
+
 ## [83ec72d] - 2026-12-27 18:32:42 IST
 
 - **Progression**: `e2c6a9b` --> `c2b9965` --> `83ec72d`
