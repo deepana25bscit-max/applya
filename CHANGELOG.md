@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [83ec72d] - 2026-12-27 18:32:42 IST
+
+- **Progression**: `e2c6a9b` --> `c2b9965` --> `83ec72d`
+- **Old Commit Hash**: `e2c6a9b` (changelog commit: `c2b9965`)
+- **New Commit Hash**: `83ec72d`
+- **Timestamp (IST)**: `2026-12-27 18:32:42 IST`
+- **Commit Message**: `feat(applications): add My Applications cards and status filters`
+
+### Progression Summary
+Updated ApplicationsScreen with All, Pending, Approved, and Rejected filter chips and 5 sample records.
+Added application cards showing service name, application number, submission date, current status badge, and View Details bottom sheet.
+Added 3 widget tests in applications_screen_test.dart and verified flutter analyze (0 issues) and flutter test (21/21 passed).
+
+---
+
 ## [e2c6a9b] - 2026-12-27 18:28:46 IST
 
 - **Progression**: `bb7b29a` --> `a5a5fb4` --> `e2c6a9b`
