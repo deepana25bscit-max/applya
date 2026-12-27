@@ -1,6 +1,7 @@
 import 'package:applya/app.dart';
 import 'package:applya/screens/app_shell.dart';
 import 'package:applya/screens/applications_screen.dart';
+import 'package:applya/screens/notifications_screen.dart';
 import 'package:applya/screens/profile_screen.dart';
 import 'package:applya/screens/register_screen.dart';
 import 'package:applya/screens/services_screen.dart';
@@ -276,8 +277,9 @@ void main() {
 
     await tester.tap(find.byTooltip('Notifications'));
     await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
-    expect(find.text('Document reminder'), findsOneWidget);
+    expect(find.text('Missing documents'), findsOneWidget);
   });
 
   testWidgets('Bottom navigation switches between Home, Services, Applications, and Profile', (

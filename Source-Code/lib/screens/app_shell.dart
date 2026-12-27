@@ -6,6 +6,7 @@ import '../widgets/applya_bottom_nav_bar.dart';
 import 'applications_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'services_screen.dart';
 
@@ -36,6 +37,8 @@ class _AppShellState extends State<AppShell> {
   ];
 
   late int _currentIndex;
+  List<AppNotificationItem> _notifications =
+      List<AppNotificationItem>.from(defaultSampleNotifications);
 
   @override
   void initState() {
@@ -52,107 +55,16 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
-  void _showNotificationsSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.borderNeutral,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Notifications',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...SampleData.notifications.map(
-                (item) => Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: item.isUnread
-                        ? AppTheme.softBlue
-                        : AppTheme.surfaceWhite,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppTheme.borderBlue),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        item.isUnread
-                            ? Icons.notifications_active_rounded
-                            : Icons.notifications_none_rounded,
-                        size: 20,
-                        color: item.isUnread
-                            ? AppTheme.primaryBlue
-                            : AppTheme.textMuted,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.title,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              item.message,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        item.timeAgo,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: const Text('Close'),
-              ),
-            ],
-          ),
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsScreen(
+          initialNotifications: _notifications,
+          onNotificationsChanged: (updated) {
+            setState(() {
+              _notifications = updated;
+            });
+          },
         ),
       ),
     );
@@ -167,8 +79,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final unreadCount =
-        SampleData.notifications.where((item) => item.isUnread).length;
+    final unreadCount = _notifications.where((item) => !item.isRead).length;
 
     final pages = [
       HomeScreen(
@@ -226,7 +137,7 @@ class _AppShellState extends State<AppShell> {
             padding: const EdgeInsets.only(right: 8),
             child: IconButton(
               tooltip: 'Notifications',
-              onPressed: _showNotificationsSheet,
+              onPressed: _openNotifications,
               icon: Stack(
                 clipBehavior: Clip.none,
                 children: [
