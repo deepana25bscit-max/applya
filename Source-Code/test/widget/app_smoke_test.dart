@@ -6,6 +6,7 @@ import 'package:applya/screens/register_screen.dart';
 import 'package:applya/screens/services_screen.dart';
 import 'package:applya/theme/app_theme.dart';
 import 'package:applya/widgets/applya_bottom_nav_bar.dart';
+import 'package:applya/widgets/service_category_card.dart';
 import 'package:applya/widgets/service_quick_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -325,7 +326,7 @@ void main() {
     expect(find.text('Welcome back, Ananya'), findsOneWidget);
   });
 
-  testWidgets('Services and Applications tabs filter sample lists', (
+  testWidgets('Services screen shows 5 category cards, filters by tap and search', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -335,22 +336,48 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Transport'));
+    expect(find.byType(ServiceCategoryCard), findsNWidgets(5));
+    for (final category in [
+      'Identity',
+      'Certificates',
+      'Education',
+      'Employment',
+      'Welfare',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(ServiceCategoryCard),
+          matching: find.text(category),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ServiceCategoryCard),
+        matching: find.text('Education'),
+      ),
+    );
     await tester.pump();
-    expect(
+    expect(find.text('Education Services (3)'), findsOneWidget);
+    expect(find.text('Student Scholarship'), findsOneWidget);
+    expect(find.text('Passport Application'), findsNothing);
+
+    await tester.tap(find.text('Show all'));
+    await tester.pump();
+    expect(find.text('All Services (15)'), findsOneWidget);
+
+    await tester.enterText(
       find.descendant(
         of: find.byType(ServicesScreen),
-        matching: find.text('Driving License'),
+        matching: find.byType(TextField),
       ),
-      findsOneWidget,
+      'Ration',
     );
-    expect(
-      find.descendant(
-        of: find.byType(ServicesScreen),
-        matching: find.text('Passport'),
-      ),
-      findsNothing,
-    );
+    await tester.pump();
+    expect(find.text('Ration Card Services'), findsOneWidget);
+    expect(find.text('Student Scholarship'), findsNothing);
 
     await tester.tap(find.text('Applications'));
     await tester.pumpAndSettle();

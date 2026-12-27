@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_data.dart';
+import '../data/service_catalog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
+import '../widgets/service_category_card.dart';
 
-/// Services tab displaying sample government services with search and category filters.
+/// Government Services discovery screen connected to the Services tab.
+/// Uses offline sample data only.
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
 
@@ -15,27 +17,21 @@ class ServicesScreen extends StatefulWidget {
 
 class _ServicesScreenState extends State<ServicesScreen> {
   final _searchController = TextEditingController();
-  String _selectedCategory = 'All';
+  String? _selectedCategoryId;
   String _query = '';
 
-  List<String> get _categories {
-    final unique = SampleData.quickServices
-        .map((service) => service.category)
-        .toSet()
-        .toList()
-      ..sort();
-    return ['All', ...unique];
-  }
-
-  List<SampleServiceItem> get _filteredServices {
+  List<CatalogServiceItem> get _filteredServices {
     final trimmed = _query.trim().toLowerCase();
-    return SampleData.quickServices.where((service) {
-      final matchesCategory =
-          _selectedCategory == 'All' || service.category == _selectedCategory;
+    return ServiceCatalog.services.where((service) {
+      final matchesCategory = _selectedCategoryId == null ||
+          service.categoryId == _selectedCategoryId;
+      final categoryTitle =
+          ServiceCatalog.categoryById(service.categoryId).title.toLowerCase();
       final matchesQuery = trimmed.isEmpty ||
           service.title.toLowerCase().contains(trimmed) ||
-          service.category.toLowerCase().contains(trimmed) ||
-          service.description.toLowerCase().contains(trimmed);
+          service.description.toLowerCase().contains(trimmed) ||
+          service.department.toLowerCase().contains(trimmed) ||
+          categoryTitle.contains(trimmed);
       return matchesCategory && matchesQuery;
     }).toList();
   }
@@ -46,7 +42,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
     super.dispose();
   }
 
-  void _showServiceDetails(SampleServiceItem service) {
+  void _toggleCategory(String categoryId) {
+    setState(() {
+      _selectedCategoryId =
+          _selectedCategoryId == categoryId ? null : categoryId;
+    });
+  }
+
+  void _showServiceDetails(CatalogServiceItem service) {
+    final category = ServiceCatalog.categoryById(service.categoryId);
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -77,12 +82,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: service.accentColor.withValues(alpha: 0.1),
+                      color: category.accentColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
                       service.icon,
-                      color: service.accentColor,
+                      color: category.accentColor,
                       size: 26,
                     ),
                   ),
@@ -100,7 +105,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           ),
                         ),
                         Text(
-                          '${service.category} • ${service.estimatedTime} • ${service.feeLabel}',
+                          '${category.title} • ${service.department}',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppTheme.textMuted,
@@ -112,13 +117,51 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 ],
               ),
               const SizedBox(height: 14),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppTheme.softBlue,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.borderBlue),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 17,
+                      color: AppTheme.primaryBlue,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Est. time: ${service.estimatedTime}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      'Fee: ${service.feeLabel}',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primaryBlue,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
               Text(
                 service.description,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 16),
               const Text(
-                'Required documents',
+                'Commonly required documents',
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
@@ -150,7 +193,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Text(
+                'Note: Sample guidance only. Please confirm final details '
+                'and fees with the official department portal.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 18),
               FilledButton(
                 onPressed: () => Navigator.of(sheetContext).pop(),
                 child: const Text('Close'),
@@ -165,169 +214,209 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
     final services = _filteredServices;
+    final selectedCategory = _selectedCategoryId == null
+        ? null
+        : ServiceCatalog.categoryById(_selectedCategoryId!);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SectionHeader(title: 'Government Services'),
-              const SizedBox(height: 4),
-              Text(
-                'Explore available services and check commonly required documents.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _searchController,
-                onChanged: (value) {
-                  setState(() {
-                    _query = value;
-                  });
-                },
-                decoration: InputDecoration(
-                  hintText: 'Search services by name or category...',
-                  fillColor: AppTheme.surfaceWhite,
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: AppTheme.primaryBlue,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 720;
+        final categoryColumns = constraints.maxWidth >= 960
+            ? 5
+            : (isWide ? 3 : 2);
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: isWide ? 28 : 16,
+            vertical: 16,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1080),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SectionHeader(title: 'Government Services'),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Browse services by category or search to view requirements.',
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  suffixIcon: _query.isNotEmpty
-                      ? IconButton(
-                          tooltip: 'Clear service search',
-                          icon: const Icon(Icons.close_rounded, size: 19),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {
-                              _query = '';
-                            });
-                          },
-                        )
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _categories.map((category) {
-                    final isSelected = _selectedCategory == category;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(category),
-                        selected: isSelected,
-                        selectedColor: const Color(0xFFDBEAFE),
-                        backgroundColor: AppTheme.surfaceWhite,
-                        side: BorderSide(
-                          color: isSelected
-                              ? AppTheme.primaryBlue
-                              : AppTheme.borderBlue,
-                        ),
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w500,
-                          color: isSelected
-                              ? AppTheme.primaryBlue
-                              : AppTheme.textSecondary,
-                        ),
-                        onSelected: (_) {
-                          setState(() {
-                            _selectedCategory = category;
-                          });
-                        },
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      setState(() {
+                        _query = value;
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search government services...',
+                      fillColor: AppTheme.surfaceWhite,
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: AppTheme.primaryBlue,
                       ),
-                    );
-                  }).toList(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              if (services.isEmpty)
-                const EmptyStateView(
-                  icon: Icons.search_off_rounded,
-                  title: 'No matching services',
-                  message:
-                      'Try another keyword or switch back to the All category.',
-                )
-              else
-                ...services.map(
-                  (service) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Material(
-                      color: AppTheme.surfaceWhite,
-                      borderRadius: BorderRadius.circular(18),
-                      child: InkWell(
-                        onTap: () => _showServiceDetails(service),
-                        borderRadius: BorderRadius.circular(18),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: AppTheme.borderBlue),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: service.accentColor
-                                      .withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Icon(
-                                  service.icon,
-                                  color: service.accentColor,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      service.title,
-                                      style: const TextStyle(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      service.description,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppTheme.textSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      '${service.category} • ${service.estimatedTime} • ${service.feeLabel}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppTheme.primaryBlue,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.chevron_right_rounded,
-                                color: AppTheme.textMuted,
-                              ),
-                            ],
-                          ),
+                      suffixIcon: _query.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'Clear service search',
+                              icon: const Icon(Icons.close_rounded, size: 19),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _query = '';
+                                });
+                              },
+                            )
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SectionHeader(
+                    title: 'Categories',
+                    actionLabel: _selectedCategoryId != null ? 'Show all' : null,
+                    onActionTap: _selectedCategoryId != null
+                        ? () {
+                            setState(() {
+                              _selectedCategoryId = null;
+                            });
+                          }
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: ServiceCatalog.categories.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: categoryColumns,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: isWide ? 1.35 : 1.32,
+                    ),
+                    itemBuilder: (context, index) {
+                      final category = ServiceCatalog.categories[index];
+                      return ServiceCategoryCard(
+                        category: category,
+                        serviceCount:
+                            ServiceCatalog.serviceCountForCategory(category.id),
+                        isSelected: _selectedCategoryId == category.id,
+                        onTap: () => _toggleCategory(category.id),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  SectionHeader(
+                    title: selectedCategory == null
+                        ? 'All Services (${services.length})'
+                        : '${selectedCategory.title} Services (${services.length})',
+                  ),
+                  const SizedBox(height: 12),
+                  if (services.isEmpty)
+                    const EmptyStateView(
+                      icon: Icons.search_off_rounded,
+                      title: 'No matching services',
+                      message:
+                          'Try a different keyword or tap Show all to browse every category.',
+                    )
+                  else
+                    ...services.map(
+                      (service) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _CatalogServiceCard(
+                          service: service,
+                          category:
+                              ServiceCatalog.categoryById(service.categoryId),
+                          onTap: () => _showServiceDetails(service),
                         ),
                       ),
                     ),
-                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CatalogServiceCard extends StatelessWidget {
+  const _CatalogServiceCard({
+    required this.service,
+    required this.category,
+    required this.onTap,
+  });
+
+  final CatalogServiceItem service;
+  final ServiceCategoryInfo category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.surfaceWhite,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppTheme.borderBlue),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: category.accentColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: Icon(
+                  service.icon,
+                  color: category.accentColor,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      service.title,
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      service.description,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${category.title} • ${service.estimatedTime} • ${service.feeLabel}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryBlue,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppTheme.textMuted,
+              ),
             ],
           ),
         ),
