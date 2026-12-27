@@ -92,6 +92,7 @@ class _AppShellState extends State<AppShell> {
         userName: widget.userName,
         userEmail: widget.userEmail,
         onSignOut: _signOutToLogin,
+        onOpenApplications: () => _selectTab(2),
       ),
     ];
 

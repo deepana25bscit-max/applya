@@ -317,7 +317,7 @@ void main() {
       3,
     );
     expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text('Back to Login'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Logout'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
