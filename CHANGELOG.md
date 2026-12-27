@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [89df62c] - 2026-12-27 18:12:55 IST
+
+- **Progression**: `8c6254f` --> `71cd33f` --> `89df62c`
+- **Old Commit Hash**: `8c6254f` (changelog commit: `71cd33f`)
+- **New Commit Hash**: `89df62c`
+- **Timestamp (IST)**: `2026-12-27 18:12:55 IST`
+- **Commit Message**: `feat(ui): add APPLYA dashboard and 4-tab bottom navigation`
+
+### Progression Summary
+Built APPLYA's sample-data HomeScreen dashboard with welcome card, service search, status summary, quick access services, My Applications, and Recent Activities.
+Created reusable ApplyaBottomNavBar, StatusBadge, SummaryMetricCard, ServiceQuickCard, SectionHeader, and EmptyStateView widgets.
+Added dedicated ServicesScreen, ApplicationsScreen, and ProfileScreen inside AppShell's IndexedStack and verified 12/12 widget tests pass.
+
+---
+
 ## [8c6254f] - 2026-12-27 18:01:56 IST
 
 - **Progression**: `deb1e93` --> `f691e63` --> `8c6254f`
