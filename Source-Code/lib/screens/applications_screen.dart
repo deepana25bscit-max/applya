@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_badge.dart';
+import 'application_detail_screen.dart';
 
 /// Filter options for the My Applications screen.
 enum ApplicationFilter {
@@ -78,7 +79,8 @@ class _MyApplicationItem {
     required this.department,
     required this.status,
     required this.remarks,
-    required this.nextStep,
+    required this.submittedDocuments,
+    required this.timeline,
   });
 
   final String serviceName;
@@ -87,7 +89,23 @@ class _MyApplicationItem {
   final String department;
   final MyApplicationStatus status;
   final String remarks;
-  final String nextStep;
+  final List<String> submittedDocuments;
+  final List<ApplicationTimelineStep> timeline;
+
+  ApplicationDetailData toDetailData() {
+    return ApplicationDetailData(
+      serviceName: serviceName,
+      applicationNumber: applicationNumber,
+      submissionDate: submissionDate,
+      department: department,
+      statusLabel: status.label,
+      statusBackgroundColor: status.backgroundColor,
+      statusForegroundColor: status.foregroundColor,
+      remarks: remarks,
+      submittedDocuments: submittedDocuments,
+      timeline: timeline,
+    );
+  }
 }
 
 /// My Applications screen showing sample application cards with
@@ -108,7 +126,39 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       department: 'Passport Seva',
       status: MyApplicationStatus.pending,
       remarks: 'Documents received and currently under verification.',
-      nextStep: 'Wait for verification SMS and appointment confirmation.',
+      submittedDocuments: [
+        'Proof of Identity',
+        'Proof of Address',
+        'Existing Passport Copy',
+        'Recent Photograph',
+      ],
+      timeline: [
+        ApplicationTimelineStep(
+          title: 'Application Submitted',
+          description: 'Form and fee reference submitted online.',
+          dateLabel: '12 Dec 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Documents Verified',
+          description: 'Initial document screening completed.',
+          dateLabel: '14 Dec 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Under Officer Review',
+          description: 'Waiting for final verification confirmation.',
+          dateLabel: 'In progress',
+          isCompleted: false,
+          isCurrent: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Approval & Dispatch',
+          description: 'Final decision and dispatch tracking.',
+          dateLabel: 'Pending',
+          isCompleted: false,
+        ),
+      ],
     ),
     _MyApplicationItem(
       serviceName: 'Income Certificate',
@@ -117,7 +167,33 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       department: 'Revenue Department',
       status: MyApplicationStatus.pending,
       remarks: 'Initial screening completed; pending final officer review.',
-      nextStep: 'Keep your self-declaration form and address proof handy.',
+      submittedDocuments: [
+        'Address Proof',
+        'Salary / Income Proof',
+        'Family Card Copy',
+        'Self Declaration Form',
+      ],
+      timeline: [
+        ApplicationTimelineStep(
+          title: 'Application Submitted',
+          description: 'Submitted with supporting income records.',
+          dateLabel: '08 Dec 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Field Verification',
+          description: 'Awaiting local revenue office confirmation.',
+          dateLabel: 'In progress',
+          isCompleted: false,
+          isCurrent: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Certificate Issued',
+          description: 'Digital certificate available for download.',
+          dateLabel: 'Pending',
+          isCompleted: false,
+        ),
+      ],
     ),
     _MyApplicationItem(
       serviceName: 'PAN Card Correction',
@@ -126,7 +202,31 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       department: 'Income Tax Department',
       status: MyApplicationStatus.approved,
       remarks: 'Details updated and digital acknowledgment generated.',
-      nextStep: 'Download and store your updated acknowledgment safely.',
+      submittedDocuments: [
+        'Identity Proof',
+        'Date of Birth Proof',
+        'Passport-size Photograph',
+      ],
+      timeline: [
+        ApplicationTimelineStep(
+          title: 'Application Submitted',
+          description: 'Correction request recorded with reference ID.',
+          dateLabel: '02 Dec 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Verification Completed',
+          description: 'Submitted details matched official records.',
+          dateLabel: '05 Dec 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Application Approved',
+          description: 'Updated PAN acknowledgment is ready.',
+          dateLabel: '09 Dec 2026',
+          isCompleted: true,
+        ),
+      ],
     ),
     _MyApplicationItem(
       serviceName: 'Driving License Renewal',
@@ -135,7 +235,32 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       department: 'Transport Department',
       status: MyApplicationStatus.approved,
       remarks: 'Renewal approved and dispatched for printing.',
-      nextStep: 'Track delivery using your official portal reference.',
+      submittedDocuments: [
+        'Existing Driving License Copy',
+        'Address Proof',
+        'Medical Form',
+        'Photograph & Signature',
+      ],
+      timeline: [
+        ApplicationTimelineStep(
+          title: 'Application Submitted',
+          description: 'Renewal request registered at transport office.',
+          dateLabel: '25 Nov 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Document & Slot Check',
+          description: 'All documents accepted for renewal.',
+          dateLabel: '28 Nov 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'License Approved',
+          description: 'Renewal approved and sent for printing.',
+          dateLabel: '03 Dec 2026',
+          isCompleted: true,
+        ),
+      ],
     ),
     _MyApplicationItem(
       serviceName: 'Community Certificate',
@@ -144,7 +269,32 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       department: 'Taluk / Revenue Office',
       status: MyApplicationStatus.rejected,
       remarks: 'Address proof copy was unclear and could not be verified.',
-      nextStep: 'Re-submit a clear scan of the required address proof.',
+      submittedDocuments: [
+        'Address Proof',
+        'Parent Community Certificate',
+        'School Transfer Certificate',
+      ],
+      timeline: [
+        ApplicationTimelineStep(
+          title: 'Application Submitted',
+          description: 'Request submitted to Taluk revenue desk.',
+          dateLabel: '18 Nov 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Document Verification',
+          description: 'Address proof image was unreadable.',
+          dateLabel: '22 Nov 2026',
+          isCompleted: true,
+        ),
+        ApplicationTimelineStep(
+          title: 'Application Rejected',
+          description: 'Re-submit with a clear scanned address proof.',
+          dateLabel: '24 Nov 2026',
+          isCompleted: false,
+          isRejected: true,
+        ),
+      ],
     ),
   ];
 
@@ -169,128 +319,11 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     }
   }
 
-  void _showApplicationDetails(_MyApplicationItem app) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.borderNeutral,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          app.serviceName,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          app.department,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppTheme.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  StatusBadge(
-                    label: app.status.label,
-                    backgroundColor: app.status.backgroundColor,
-                    foregroundColor: app.status.foregroundColor,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppTheme.softBlue,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppTheme.borderBlue),
-                ),
-                child: Column(
-                  children: [
-                    _DetailInfoRow(
-                      label: 'Application No.',
-                      value: app.applicationNumber,
-                    ),
-                    const SizedBox(height: 8),
-                    _DetailInfoRow(
-                      label: 'Submission Date',
-                      value: app.submissionDate,
-                    ),
-                    const SizedBox(height: 8),
-                    _DetailInfoRow(
-                      label: 'Current Status',
-                      value: app.status.label,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Remarks',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                app.remarks,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Next step',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                app.nextStep,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: const Text('Close'),
-              ),
-            ],
-          ),
+  void _openApplicationDetails(_MyApplicationItem app) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ApplicationDetailScreen(
+          application: app.toDetailData(),
         ),
       ),
     );
@@ -344,7 +377,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: _ApplicationCard(
                       application: app,
-                      onViewDetails: () => _showApplicationDetails(app),
+                      onViewDetails: () => _openApplicationDetails(app),
                     ),
                   ),
                 ),

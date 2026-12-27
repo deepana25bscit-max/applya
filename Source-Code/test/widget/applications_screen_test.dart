@@ -1,10 +1,11 @@
+import 'package:applya/screens/application_detail_screen.dart';
 import 'package:applya/screens/applications_screen.dart';
 import 'package:applya/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('My Applications renders filters, card fields, and View Details', (
+  testWidgets('My Applications opens Application Details and navigates back', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -26,10 +27,26 @@ void main() {
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'View Details').first);
     await tester.pumpAndSettle();
-    expect(find.text('Remarks'), findsOneWidget);
-    expect(find.text('Next step'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Close'));
+
+    expect(find.byType(ApplicationDetailScreen), findsOneWidget);
+    expect(find.text('Application Details'), findsOneWidget);
+    expect(find.text('Passport Renewal'), findsOneWidget);
+    expect(find.text('APP-2026-0418'), findsOneWidget);
+    expect(find.text('Submitted Documents (4)'), findsOneWidget);
+    expect(find.text('Proof of Identity'), findsOneWidget);
+    expect(find.text('Application Progress Timeline'), findsOneWidget);
+    expect(find.text('Under Officer Review'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'Back to My Applications'),
+    );
+    await tester.tap(
+      find.widgetWithText(OutlinedButton, 'Back to My Applications'),
+    );
     await tester.pumpAndSettle();
+
+    expect(find.byType(ApplicationsScreen), findsOneWidget);
+    expect(find.byType(ApplicationDetailScreen), findsNothing);
   });
 
   testWidgets('My Applications filters by Pending, Approved, and Rejected', (
