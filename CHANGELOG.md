@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e2c6a9b] - 2026-12-27 18:28:46 IST
+
+- **Progression**: `bb7b29a` --> `a5a5fb4` --> `e2c6a9b`
+- **Old Commit Hash**: `bb7b29a` (changelog commit: `a5a5fb4`)
+- **New Commit Hash**: `e2c6a9b`
+- **Timestamp (IST)**: `2026-12-27 18:28:46 IST`
+- **Commit Message**: `feat(documents): add Required Documents Checklist screen with local storage`
+
+### Progression Summary
+Added shared_preferences dependency and StorageService to persist checklist completion per service locally.
+Built DocumentChecklistScreen with service selector, progress hero card, All/Pending/Completed filters, and reset.
+Added 3 widget tests using mocked SharedPreferences and verified flutter analyze (0 issues) and flutter test (18/18 passed).
+
+---
+
 ## [bb7b29a] - 2026-12-27 18:24:45 IST
 
 - **Progression**: `b151fc1` --> `4ff5c7d` --> `bb7b29a`
