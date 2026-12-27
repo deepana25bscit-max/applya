@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../widgets/applya_logo.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/primary_action_button.dart';
+import 'register_screen.dart';
 
 /// Responsive login screen for APPLYA.
 /// UI and local form validation only — backend authentication is not connected.
@@ -97,16 +98,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _handleCreateAccount() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(
-            'Create account screen will be added when authentication is enabled.',
-          ),
-        ),
-      );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
+    );
   }
 
   @override
