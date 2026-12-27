@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7d713eb] - 2026-12-27 19:10:41 IST
+
+- **Progression**: `3243fbb` --> `7cda514` --> `7d713eb`
+- **Old Commit Hash**: `3243fbb` (changelog commit: `7cda514`)
+- **New Commit Hash**: `7d713eb`
+- **Timestamp (IST)**: `2026-12-27 19:10:41 IST`
+- **Commit Message**: `feat(settings): add Settings and Help screen`
+
+### Progression Summary
+Built SettingsScreen with Dark mode toggle, Notification settings sheet, Privacy Policy, Terms and Conditions, Help and Support, About APPLYA, and App version.
+Added settings_screen_test.dart covering all toggles, dialogs, and wide-screen layout.
+Verified flutter analyze (0 issues) and flutter test (31/31 passed).
+
+---
+
 ## [3243fbb] - 2026-12-27 19:06:26 IST
 
 - **Progression**: `c59b860` --> `231a7ce` --> `3243fbb`
