@@ -123,6 +123,16 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
         backgroundColor: AppTheme.surfaceWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                tooltip: 'Back',
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppTheme.deepBlue,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              )
+            : null,
         title: const Text(
           'Documents Checklist',
           style: TextStyle(
@@ -207,7 +217,19 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                   if (_isLoading)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Column(
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 12),
+                          Text(
+                            'Loading checklist...',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     )
                   else if (visibleDocs.isEmpty)
                     EmptyStateView(

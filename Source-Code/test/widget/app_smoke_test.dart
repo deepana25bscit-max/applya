@@ -1,6 +1,8 @@
 import 'package:applya/app.dart';
 import 'package:applya/screens/app_shell.dart';
 import 'package:applya/screens/applications_screen.dart';
+import 'package:applya/screens/document_checklist_screen.dart';
+import 'package:applya/screens/eligibility_checker_screen.dart';
 import 'package:applya/screens/notifications_screen.dart';
 import 'package:applya/screens/profile_screen.dart';
 import 'package:applya/screens/register_screen.dart';
@@ -11,8 +13,12 @@ import 'package:applya/widgets/service_category_card.dart';
 import 'package:applya/widgets/service_quick_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
   testWidgets('Login screen renders all required elements', (
     WidgetTester tester,
   ) async {
@@ -419,5 +425,28 @@ void main() {
 
     expect(find.text('Welcome back, Ananya'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Services tab navigates to Eligibility Checker and Documents Checklist', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const AppShell(userName: 'Ananya', initialIndex: 1),
+      ),
+    );
+
+    await tester.tap(find.text('Eligibility Checker'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EligibilityCheckerScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ServicesScreen), findsOneWidget);
+
+    await tester.tap(find.text('Documents Checklist'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentChecklistScreen), findsOneWidget);
   });
 }

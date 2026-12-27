@@ -98,6 +98,16 @@ class _EligibilityCheckerScreenState extends State<EligibilityCheckerScreen> {
         backgroundColor: AppTheme.surfaceWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                tooltip: 'Back',
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppTheme.deepBlue,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              )
+            : null,
         title: const Text(
           'Eligibility Checker',
           style: TextStyle(

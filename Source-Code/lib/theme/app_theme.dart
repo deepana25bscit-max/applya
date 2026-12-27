@@ -30,6 +30,17 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: softBlue,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: surfaceWhite,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: deepBlue),
+        titleTextStyle: TextStyle(
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          color: deepBlue,
+        ),
+      ),
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           fontSize: 28,
@@ -50,12 +61,13 @@ class AppTheme {
         ),
         bodyMedium: TextStyle(
           fontSize: 14,
-          height: 1.45,
+          height: 1.5,
           color: textSecondary,
         ),
         bodySmall: TextStyle(
           fontSize: 13,
-          color: textMuted,
+          height: 1.4,
+          color: textSecondary,
         ),
         labelLarge: TextStyle(
           fontSize: 15,
@@ -71,6 +83,25 @@ class AppTheme {
           side: const BorderSide(color: borderBlue),
         ),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceWhite,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: textPrimary,
+        contentTextStyle: const TextStyle(
+          fontSize: 13.5,
+          color: Colors.white,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: fieldFill,
@@ -79,6 +110,12 @@ class AppTheme {
           vertical: 15,
         ),
         hintStyle: const TextStyle(color: textMuted, fontSize: 14),
+        errorStyle: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          height: 1.3,
+          color: colorScheme.error,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: borderNeutral),
@@ -112,6 +149,19 @@ class AppTheme {
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.1,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryBlue,
+          side: const BorderSide(color: borderBlue),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

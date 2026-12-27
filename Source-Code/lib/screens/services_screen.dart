@@ -5,6 +5,8 @@ import '../theme/app_theme.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
 import '../widgets/service_category_card.dart';
+import 'document_checklist_screen.dart';
+import 'eligibility_checker_screen.dart';
 
 /// Government Services discovery screen connected to the Services tab.
 /// Uses offline sample data only.
@@ -200,8 +202,26 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 18),
-              FilledButton(
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DocumentChecklistScreen(
+                        initialService: service,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.checklist_rounded, size: 19),
+                label: const Text('Open Document Checklist'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
                 onPressed: () => Navigator.of(sheetContext).pop(),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
                 child: const Text('Close'),
               ),
             ],
@@ -271,6 +291,40 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           : null,
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _QuickToolButton(
+                          icon: Icons.verified_user_outlined,
+                          label: 'Eligibility Checker',
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const EligibilityCheckerScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickToolButton(
+                          icon: Icons.checklist_rounded,
+                          label: 'Documents Checklist',
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const DocumentChecklistScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 22),
                   SectionHeader(
                     title: 'Categories',
@@ -313,11 +367,19 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
                   const SizedBox(height: 12),
                   if (services.isEmpty)
-                    const EmptyStateView(
+                    EmptyStateView(
                       icon: Icons.search_off_rounded,
                       title: 'No matching services',
                       message:
-                          'Try a different keyword or tap Show all to browse every category.',
+                          'Try a different keyword or reset filters to browse every category.',
+                      actionLabel: 'Reset filters',
+                      onAction: () {
+                        _searchController.clear();
+                        setState(() {
+                          _query = '';
+                          _selectedCategoryId = null;
+                        });
+                      },
                     )
                   else
                     ...services.map(
@@ -416,6 +478,56 @@ class _CatalogServiceCard extends StatelessWidget {
               const Icon(
                 Icons.chevron_right_rounded,
                 color: AppTheme.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickToolButton extends StatelessWidget {
+  const _QuickToolButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.surfaceWhite,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppTheme.borderBlue),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: AppTheme.primaryBlue),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.deepBlue,
+                  ),
+                ),
               ),
             ],
           ),

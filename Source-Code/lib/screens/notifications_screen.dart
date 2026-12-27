@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/status_badge.dart';
@@ -173,9 +174,34 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _notifications = List<AppNotificationItem>.from(
       widget.initialNotifications,
     );
+    _loadReadStatus();
+  }
+
+  Future<void> _loadReadStatus() async {
+    final savedReadIds = await StorageService.loadReadNotificationIds();
+    if (!mounted || savedReadIds == null) {
+      return;
+    }
+    setState(() {
+      _notifications = _notifications
+          .map(
+            (item) => savedReadIds.contains(item.id)
+                ? item.copyWith(isRead: true)
+                : item,
+          )
+          .toList();
+    });
   }
 
   int get _unreadCount => _notifications.where((n) => !n.isRead).length;
+
+  Future<void> _persistReadIds() async {
+    final readIds = _notifications
+        .where((item) => item.isRead)
+        .map((item) => item.id)
+        .toSet();
+    await StorageService.saveReadNotificationIds(readIds);
+  }
 
   void _markAsRead(String id) {
     setState(() {
@@ -183,6 +209,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           .map((item) => item.id == id ? item.copyWith(isRead: true) : item)
           .toList();
     });
+    _persistReadIds();
     widget.onNotificationsChanged?.call(_notifications);
   }
 
@@ -191,6 +218,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       _notifications =
           _notifications.map((item) => item.copyWith(isRead: true)).toList();
     });
+    _persistReadIds();
     widget.onNotificationsChanged?.call(_notifications);
   }
 

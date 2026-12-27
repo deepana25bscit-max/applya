@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
 import '../theme/app_theme.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
 import '../widgets/service_quick_card.dart';
 import '../widgets/status_badge.dart';
@@ -322,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisCount: summaryColumns,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: isWide ? 1.7 : 1.55,
+                    childAspectRatio: isWide ? 1.7 : 1.45,
                     children: [
                       SummaryMetricCard(
                         label: 'Total Applications',
@@ -362,39 +363,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   if (filteredServices.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceWhite,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppTheme.borderBlue),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.search_off_rounded,
-                            size: 32,
-                            color: AppTheme.textMuted,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'No services match "$_query"',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Try searching for Passport, PAN, License, or Certificate.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
+                    EmptyStateView(
+                      icon: Icons.search_off_rounded,
+                      title: 'No services match "$_query"',
+                      message:
+                          'Try searching for Passport, PAN, License, or Certificate.',
+                      actionLabel: 'Clear search',
+                      onAction: () {
+                        _searchController.clear();
+                        setState(() {
+                          _query = '';
+                        });
+                      },
                     )
                   else
                     GridView.builder(

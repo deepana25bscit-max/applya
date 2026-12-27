@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/status_badge.dart';
+import 'settings_screen.dart';
 
 /// Profile tab displaying sample citizen details, Edit Profile,
 /// My Applications shortcut, Settings, and Logout.
@@ -30,7 +32,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late String _fullName;
   late String _email;
   late String _mobile;
-  bool _notificationsEnabled = true;
 
   @override
   void initState() {
@@ -38,6 +39,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _fullName = widget.userName;
     _email = widget.userEmail;
     _mobile = widget.userMobile;
+    _loadSavedProfile();
+  }
+
+  Future<void> _loadSavedProfile() async {
+    final saved = await StorageService.loadUserProfile();
+    if (!mounted || saved == null) {
+      return;
+    }
+    setState(() {
+      if (saved.fullName.isNotEmpty) {
+        _fullName = saved.fullName;
+      }
+      if (saved.email.isNotEmpty) {
+        _email = saved.email;
+      }
+      if (saved.mobile.isNotEmpty) {
+        _mobile = saved.mobile;
+      }
+    });
   }
 
   String _initialsFromName(String name) {
@@ -74,125 +94,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _email = result.email;
         _mobile = result.mobile;
       });
+      await StorageService.saveUserProfile(
+        LocalUserProfile(
+          fullName: result.name,
+          email: result.email,
+          mobile: result.mobile,
+        ),
+      );
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
             behavior: SnackBarBehavior.floating,
-            content: Text('Sample profile updated locally.'),
+            content: Text('Profile saved locally.'),
           ),
         );
     }
   }
 
-  void _showSettingsSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppTheme.borderNeutral,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Settings',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Application reminders',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  subtitle: const Text(
-                    'Show sample alerts for deadlines and missing documents',
-                    style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
-                  ),
-                  value: _notificationsEnabled,
-                  onChanged: (value) {
-                    setSheetState(() {
-                      _notificationsEnabled = value;
-                    });
-                    setState(() {
-                      _notificationsEnabled = value;
-                    });
-                  },
-                ),
-                const Divider(color: AppTheme.borderBlue),
-                const ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.security_outlined,
-                    color: AppTheme.primaryBlue,
-                  ),
-                  title: Text(
-                    'Offline Privacy',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Sample profile data stays on your device.',
-                    style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
-                  ),
-                ),
-                const ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.info_outline_rounded,
-                    color: AppTheme.primaryBlue,
-                  ),
-                  title: Text(
-                    'About APPLYA',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Version 1.0.0 — Government Services Application Organizer',
-                    style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: const Text('Done'),
-                ),
-              ],
-            ),
-          ),
-        ),
+  void _openSettingsScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SettingsScreen(),
       ),
     );
   }
@@ -348,8 +274,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _ProfileActionTile(
                       icon: Icons.settings_outlined,
                       title: 'Settings',
-                      subtitle: 'Reminders, privacy, and app version',
-                      onTap: _showSettingsSheet,
+                      subtitle: 'Dark mode, alerts, privacy, and help',
+                      onTap: _openSettingsScreen,
                     ),
                   ],
                 ),

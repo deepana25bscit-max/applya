@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/application_record.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
@@ -29,69 +31,7 @@ extension ApplicationFilterX on ApplicationFilter {
   }
 }
 
-/// High-level status for sample application cards.
-enum MyApplicationStatus {
-  pending,
-  approved,
-  rejected,
-}
-
-extension MyApplicationStatusX on MyApplicationStatus {
-  String get label {
-    switch (this) {
-      case MyApplicationStatus.pending:
-        return 'Pending';
-      case MyApplicationStatus.approved:
-        return 'Approved';
-      case MyApplicationStatus.rejected:
-        return 'Rejected';
-    }
-  }
-
-  Color get backgroundColor {
-    switch (this) {
-      case MyApplicationStatus.pending:
-        return const Color(0xFFFEF3C7);
-      case MyApplicationStatus.approved:
-        return const Color(0xFFDCFCE7);
-      case MyApplicationStatus.rejected:
-        return const Color(0xFFFEE2E2);
-    }
-  }
-
-  Color get foregroundColor {
-    switch (this) {
-      case MyApplicationStatus.pending:
-        return const Color(0xFF92400E);
-      case MyApplicationStatus.approved:
-        return const Color(0xFF166534);
-      case MyApplicationStatus.rejected:
-        return const Color(0xFF991B1B);
-    }
-  }
-}
-
-class _MyApplicationItem {
-  const _MyApplicationItem({
-    required this.serviceName,
-    required this.applicationNumber,
-    required this.submissionDate,
-    required this.department,
-    required this.status,
-    required this.remarks,
-    required this.submittedDocuments,
-    required this.timeline,
-  });
-
-  final String serviceName;
-  final String applicationNumber;
-  final String submissionDate;
-  final String department;
-  final MyApplicationStatus status;
-  final String remarks;
-  final List<String> submittedDocuments;
-  final List<ApplicationTimelineStep> timeline;
-
+extension _ApplicationRecordDetailMapper on ApplicationRecord {
   ApplicationDetailData toDetailData() {
     return ApplicationDetailData(
       serviceName: serviceName,
@@ -103,13 +43,24 @@ class _MyApplicationItem {
       statusForegroundColor: status.foregroundColor,
       remarks: remarks,
       submittedDocuments: submittedDocuments,
-      timeline: timeline,
+      timeline: timeline
+          .map(
+            (step) => ApplicationTimelineStep(
+              title: step.title,
+              description: step.description,
+              dateLabel: step.dateLabel,
+              isCompleted: step.isCompleted,
+              isCurrent: step.isCurrent,
+              isRejected: step.isRejected,
+            ),
+          )
+          .toList(),
     );
   }
 }
 
-/// My Applications screen showing sample application cards with
-/// All, Pending, Approved, and Rejected filters.
+/// My Applications screen showing application cards with
+/// All, Pending, Approved, and Rejected filters, persisted locally.
 class ApplicationsScreen extends StatefulWidget {
   const ApplicationsScreen({super.key});
 
@@ -118,13 +69,13 @@ class ApplicationsScreen extends StatefulWidget {
 }
 
 class _ApplicationsScreenState extends State<ApplicationsScreen> {
-  static const List<_MyApplicationItem> _sampleApplications = [
-    _MyApplicationItem(
+  static const List<ApplicationRecord> _defaultApplications = [
+    ApplicationRecord(
       serviceName: 'Passport Renewal',
       applicationNumber: 'APP-2026-0418',
       submissionDate: '12 Dec 2026',
       department: 'Passport Seva',
-      status: MyApplicationStatus.pending,
+      status: ApplicationStatusType.pending,
       remarks: 'Documents received and currently under verification.',
       submittedDocuments: [
         'Proof of Identity',
@@ -133,26 +84,26 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         'Recent Photograph',
       ],
       timeline: [
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Submitted',
           description: 'Form and fee reference submitted online.',
           dateLabel: '12 Dec 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Documents Verified',
           description: 'Initial document screening completed.',
           dateLabel: '14 Dec 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Under Officer Review',
           description: 'Waiting for final verification confirmation.',
           dateLabel: 'In progress',
           isCompleted: false,
           isCurrent: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Approval & Dispatch',
           description: 'Final decision and dispatch tracking.',
           dateLabel: 'Pending',
@@ -160,12 +111,12 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         ),
       ],
     ),
-    _MyApplicationItem(
+    ApplicationRecord(
       serviceName: 'Income Certificate',
       applicationNumber: 'APP-2026-0392',
       submissionDate: '08 Dec 2026',
       department: 'Revenue Department',
-      status: MyApplicationStatus.pending,
+      status: ApplicationStatusType.pending,
       remarks: 'Initial screening completed; pending final officer review.',
       submittedDocuments: [
         'Address Proof',
@@ -174,20 +125,20 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         'Self Declaration Form',
       ],
       timeline: [
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Submitted',
           description: 'Submitted with supporting income records.',
           dateLabel: '08 Dec 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Field Verification',
           description: 'Awaiting local revenue office confirmation.',
           dateLabel: 'In progress',
           isCompleted: false,
           isCurrent: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Certificate Issued',
           description: 'Digital certificate available for download.',
           dateLabel: 'Pending',
@@ -195,12 +146,12 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         ),
       ],
     ),
-    _MyApplicationItem(
+    ApplicationRecord(
       serviceName: 'PAN Card Correction',
       applicationNumber: 'APP-2026-0351',
       submissionDate: '02 Dec 2026',
       department: 'Income Tax Department',
-      status: MyApplicationStatus.approved,
+      status: ApplicationStatusType.approved,
       remarks: 'Details updated and digital acknowledgment generated.',
       submittedDocuments: [
         'Identity Proof',
@@ -208,19 +159,19 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         'Passport-size Photograph',
       ],
       timeline: [
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Submitted',
           description: 'Correction request recorded with reference ID.',
           dateLabel: '02 Dec 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Verification Completed',
           description: 'Submitted details matched official records.',
           dateLabel: '05 Dec 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Approved',
           description: 'Updated PAN acknowledgment is ready.',
           dateLabel: '09 Dec 2026',
@@ -228,12 +179,12 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         ),
       ],
     ),
-    _MyApplicationItem(
+    ApplicationRecord(
       serviceName: 'Driving License Renewal',
       applicationNumber: 'APP-2026-0327',
       submissionDate: '25 Nov 2026',
       department: 'Transport Department',
-      status: MyApplicationStatus.approved,
+      status: ApplicationStatusType.approved,
       remarks: 'Renewal approved and dispatched for printing.',
       submittedDocuments: [
         'Existing Driving License Copy',
@@ -242,19 +193,19 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         'Photograph & Signature',
       ],
       timeline: [
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Submitted',
           description: 'Renewal request registered at transport office.',
           dateLabel: '25 Nov 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Document & Slot Check',
           description: 'All documents accepted for renewal.',
           dateLabel: '28 Nov 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'License Approved',
           description: 'Renewal approved and sent for printing.',
           dateLabel: '03 Dec 2026',
@@ -262,12 +213,12 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         ),
       ],
     ),
-    _MyApplicationItem(
+    ApplicationRecord(
       serviceName: 'Community Certificate',
       applicationNumber: 'APP-2026-0294',
       submissionDate: '18 Nov 2026',
       department: 'Taluk / Revenue Office',
-      status: MyApplicationStatus.rejected,
+      status: ApplicationStatusType.rejected,
       remarks: 'Address proof copy was unclear and could not be verified.',
       submittedDocuments: [
         'Address Proof',
@@ -275,19 +226,19 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         'School Transfer Certificate',
       ],
       timeline: [
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Submitted',
           description: 'Request submitted to Taluk revenue desk.',
           dateLabel: '18 Nov 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Document Verification',
           description: 'Address proof image was unreadable.',
           dateLabel: '22 Nov 2026',
           isCompleted: true,
         ),
-        ApplicationTimelineStep(
+        ApplicationTimelineRecord(
           title: 'Application Rejected',
           description: 'Re-submit with a clear scanned address proof.',
           dateLabel: '24 Nov 2026',
@@ -298,28 +249,50 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     ),
   ];
 
+  List<ApplicationRecord> _applications =
+      List<ApplicationRecord>.from(_defaultApplications);
   ApplicationFilter _selectedFilter = ApplicationFilter.all;
 
-  List<_MyApplicationItem> get _filteredApplications {
+  @override
+  void initState() {
+    super.initState();
+    _loadApplications();
+  }
+
+  Future<void> _loadApplications() async {
+    final saved = await StorageService.loadApplications();
+    if (saved == null) {
+      await StorageService.saveApplications(_defaultApplications);
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _applications = saved;
+    });
+  }
+
+  List<ApplicationRecord> get _filteredApplications {
     switch (_selectedFilter) {
       case ApplicationFilter.all:
-        return _sampleApplications;
+        return _applications;
       case ApplicationFilter.pending:
-        return _sampleApplications
-            .where((app) => app.status == MyApplicationStatus.pending)
+        return _applications
+            .where((app) => app.status == ApplicationStatusType.pending)
             .toList();
       case ApplicationFilter.approved:
-        return _sampleApplications
-            .where((app) => app.status == MyApplicationStatus.approved)
+        return _applications
+            .where((app) => app.status == ApplicationStatusType.approved)
             .toList();
       case ApplicationFilter.rejected:
-        return _sampleApplications
-            .where((app) => app.status == MyApplicationStatus.rejected)
+        return _applications
+            .where((app) => app.status == ApplicationStatusType.rejected)
             .toList();
     }
   }
 
-  void _openApplicationDetails(_MyApplicationItem app) {
+  void _openApplicationDetails(ApplicationRecord app) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ApplicationDetailScreen(
@@ -366,10 +339,16 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
               ),
               const SizedBox(height: 16),
               if (applications.isEmpty)
-                const EmptyStateView(
+                EmptyStateView(
                   icon: Icons.assignment_outlined,
                   title: 'No applications found',
                   message: 'No sample applications match the selected filter.',
+                  actionLabel: 'Show all',
+                  onAction: () {
+                    setState(() {
+                      _selectedFilter = ApplicationFilter.all;
+                    });
+                  },
                 )
               else
                 ...applications.map(
@@ -395,7 +374,7 @@ class _ApplicationCard extends StatelessWidget {
     required this.onViewDetails,
   });
 
-  final _MyApplicationItem application;
+  final ApplicationRecord application;
   final VoidCallback onViewDetails;
 
   @override

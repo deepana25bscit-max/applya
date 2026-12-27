@@ -2,11 +2,16 @@ import 'package:applya/screens/app_shell.dart';
 import 'package:applya/screens/applications_screen.dart';
 import 'package:applya/screens/login_screen.dart';
 import 'package:applya/screens/profile_screen.dart';
+import 'package:applya/screens/settings_screen.dart';
 import 'package:applya/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
   testWidgets('Profile screen displays initials, contact info, and actions', (
     WidgetTester tester,
   ) async {
@@ -65,9 +70,11 @@ void main() {
     await tester.ensureVisible(settingsTile);
     await tester.tap(settingsTile);
     await tester.pumpAndSettle();
-    expect(find.text('Application reminders'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text('Settings & Help'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsOneWidget);
   });
 
   testWidgets('My Applications shortcut and Logout navigate properly', (

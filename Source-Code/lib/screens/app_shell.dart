@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/applya_bottom_nav_bar.dart';
 import 'applications_screen.dart';
@@ -37,6 +38,8 @@ class _AppShellState extends State<AppShell> {
   ];
 
   late int _currentIndex;
+  late String _userName;
+  late String _userEmail;
   List<AppNotificationItem> _notifications =
       List<AppNotificationItem>.from(defaultSampleNotifications);
 
@@ -44,6 +47,36 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex.clamp(0, _titles.length - 1);
+    _userName = widget.userName;
+    _userEmail = widget.userEmail;
+    _loadPersistedState();
+  }
+
+  Future<void> _loadPersistedState() async {
+    final savedProfile = await StorageService.loadUserProfile();
+    final savedReadIds = await StorageService.loadReadNotificationIds();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (savedProfile != null) {
+        if (savedProfile.fullName.isNotEmpty) {
+          _userName = savedProfile.fullName;
+        }
+        if (savedProfile.email.isNotEmpty) {
+          _userEmail = savedProfile.email;
+        }
+      }
+      if (savedReadIds != null) {
+        _notifications = _notifications
+            .map(
+              (item) => savedReadIds.contains(item.id)
+                  ? item.copyWith(isRead: true)
+                  : item,
+            )
+            .toList();
+      }
+    });
   }
 
   void _selectTab(int index) {
@@ -83,14 +116,14 @@ class _AppShellState extends State<AppShell> {
 
     final pages = [
       HomeScreen(
-        userName: widget.userName,
+        userName: _userName,
         onNavigateTab: _selectTab,
       ),
       const ServicesScreen(),
       const ApplicationsScreen(),
       ProfileScreen(
-        userName: widget.userName,
-        userEmail: widget.userEmail,
+        userName: _userName,
+        userEmail: _userEmail,
         onSignOut: _signOutToLogin,
         onOpenApplications: () => _selectTab(2),
       ),
