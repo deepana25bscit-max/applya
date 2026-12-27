@@ -4,6 +4,21 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [953fe45] - 2026-12-27 17:36:47 IST
+
+- **Progression**: `6b34721` --> `953fe45`
+- **Old Commit Hash**: `6b34721`
+- **New Commit Hash**: `953fe45`
+- **Timestamp (IST)**: `2026-12-27 17:36:47 IST`
+- **Commit Message**: `docs(plan): add APPLYA implementation plan`
+
+### Progression Summary
+Added IMPLEMENTATION_PLAN.md covering APPLYA's goal, screens, and 4-tab navigation.
+Defined the offline-first data model using shared_preferences, JSON, and Material 3 light/dark theme.
+Outlined milestones M1 through M6, screenshot targets, testing checks, and known setup risks.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
