@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../widgets/applya_logo.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/primary_action_button.dart';
+import 'app_shell.dart';
 import 'register_screen.dart';
 
 /// Responsive login screen for APPLYA.
@@ -56,6 +57,18 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
+  String _displayNameFromEmail(String email) {
+    final localPart = email.split('@').first.replaceAll(RegExp(r'[._\-0-9]+'), ' ').trim();
+    if (localPart.isEmpty) {
+      return 'Citizen';
+    }
+    return localPart
+        .split(' ')
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+        .join(' ');
+  }
+
   void _handleLogin() {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
@@ -63,8 +76,20 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     final email = _emailController.text.trim();
+    final userName = _displayNameFromEmail(email);
     final rememberNote = _rememberMe ? ' (Remember me selected)' : '';
-    ScaffoldMessenger.of(context)
+    final messenger = ScaffoldMessenger.of(context);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => AppShell(
+          userName: userName,
+          userEmail: email,
+        ),
+      ),
+    );
+
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(

@@ -1,5 +1,12 @@
 import 'package:applya/app.dart';
+import 'package:applya/screens/app_shell.dart';
+import 'package:applya/screens/applications_screen.dart';
+import 'package:applya/screens/profile_screen.dart';
 import 'package:applya/screens/register_screen.dart';
+import 'package:applya/screens/services_screen.dart';
+import 'package:applya/theme/app_theme.dart';
+import 'package:applya/widgets/applya_bottom_nav_bar.dart';
+import 'package:applya/widgets/service_quick_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,8 +70,10 @@ void main() {
     );
 
     await tester.tap(find.widgetWithText(FilledButton, 'Login'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.text('Welcome back, Citizen'), findsOneWidget);
     expect(
       find.textContaining('Backend authentication is not connected yet.'),
       findsOneWidget,
@@ -207,6 +216,179 @@ void main() {
       find.text('Start organizing your citizen applications in minutes.'),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home dashboard renders required sections and bottom navigation', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const AppShell(userName: 'Ananya'),
+      ),
+    );
+
+    expect(find.text('Welcome back, Ananya'), findsOneWidget);
+    expect(find.text('Search government services...'), findsOneWidget);
+    expect(find.text('Application Status Summary'), findsOneWidget);
+    expect(find.text('Quick Access Services'), findsOneWidget);
+    expect(find.text('My Applications'), findsOneWidget);
+    expect(find.text('Recent Activities'), findsOneWidget);
+    expect(find.byTooltip('Notifications'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Services'), findsOneWidget);
+    expect(find.text('Applications'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard search filters services and opens notifications', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const AppShell(userName: 'Ananya'),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'Passport');
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(ServiceQuickCard),
+        matching: find.text('Passport'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ServiceQuickCard),
+        matching: find.text('Driving License'),
+      ),
+      findsNothing,
+    );
+
+    await tester.enterText(find.byType(TextField), 'UnknownXYZ');
+    await tester.pump();
+    expect(find.text('No services match "UnknownXYZ"'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Document reminder'), findsOneWidget);
+  });
+
+  testWidgets('Bottom navigation switches between Home, Services, Applications, and Profile', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const AppShell(userName: 'Ananya'),
+      ),
+    );
+
+    await tester.tap(find.text('Services'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ApplyaBottomNavBar>(find.byType(ApplyaBottomNavBar)).selectedIndex,
+      1,
+    );
+    expect(find.byType(ServicesScreen), findsOneWidget);
+    expect(find.text('Government Services'), findsOneWidget);
+
+    await tester.tap(find.text('Applications'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ApplyaBottomNavBar>(find.byType(ApplyaBottomNavBar)).selectedIndex,
+      2,
+    );
+    expect(find.byType(ApplicationsScreen), findsOneWidget);
+    expect(find.text('Tracked Applications'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ApplyaBottomNavBar>(find.byType(ApplyaBottomNavBar)).selectedIndex,
+      3,
+    );
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('Back to Login'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ApplyaBottomNavBar>(find.byType(ApplyaBottomNavBar)).selectedIndex,
+      0,
+    );
+    expect(find.text('Welcome back, Ananya'), findsOneWidget);
+  });
+
+  testWidgets('Services and Applications tabs filter sample lists', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const AppShell(userName: 'Ananya', initialIndex: 1),
+      ),
+    );
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Transport'));
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(ServicesScreen),
+        matching: find.text('Driving License'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ServicesScreen),
+        matching: find.text('Passport'),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Applications'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Approved'));
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(ApplicationsScreen),
+        matching: find.text('PAN Card Correction'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ApplicationsScreen),
+        matching: find.text('Passport Renewal'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Home dashboard renders without overflow on wide screens', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const AppShell(userName: 'Ananya'),
+      ),
+    );
+
+    expect(find.text('Welcome back, Ananya'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
