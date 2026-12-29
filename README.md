@@ -6,7 +6,7 @@
 
 APPLYA is a mobile application designed to help users organize and manage their government service applications in one place.
 
-## 2. App ID
+## 2. App ID.
 
 **Application ID:** `com.example.applya`
 
