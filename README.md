@@ -1,6 +1,6 @@
 # APPLYA – Government Services Application Organizer
 
-## 1. App Name..
+## 1. App Name.
 
 **APPLYA**
 
