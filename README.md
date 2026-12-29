@@ -27,7 +27,7 @@ APPLYA is designed for:
 - Job seekers applying for government examinations and opportunities.
 - Individuals who want to organize their government-related applications.
 
-## 5. Technical Flow
+## 5. Technical Flow.
 
 ```mermaid
 flowchart TD
