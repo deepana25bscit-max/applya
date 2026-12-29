@@ -10,7 +10,7 @@ APPLYA is a mobile application designed to help users organize and manage their 
 
 **Application ID:** `com.example.applya`
 
-## 3. Features
+## 3. Features.
 
 - User-friendly mobile application interface.
 - Easy navigation between application sections.
