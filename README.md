@@ -16,7 +16,7 @@ APPLYA is a mobile application designed to help users organize and manage their 
 - Easy navigation between application sections.
 - Organized government service application management.
 - Simple and accessible user experience.
-- [Add other implemented features here.]
+  
 
 ## 4. End Users.
 
