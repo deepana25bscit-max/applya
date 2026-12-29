@@ -8,7 +8,7 @@ APPLYA is a mobile application designed to help users organize and manage their 
 
 ## 2. App ID
 
-**Application ID:** `[Your Android Package Name]`
+**Application ID:** `com.example.applya`
 
 ## 3. Features
 
