@@ -18,7 +18,7 @@ APPLYA is a mobile application designed to help users organize and manage their 
 - Simple and accessible user experience.
 - [Add other implemented features here.]
 
-## 4. End Users
+## 4. End Users.
 
 APPLYA is designed for:
 
